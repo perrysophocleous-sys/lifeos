@@ -1,0 +1,2098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>LifeOS</title>
+<meta name="theme-color" content="#0b0c10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LifeOS">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{
+  --bg:#0b0c10;
+  --bg-elev:#14161d;
+  --bg-elev-2:#1b1e27;
+  --border:#262a35;
+  --text:#f2f3f5;
+  --text-dim:#9298a8;
+  --text-faint:#5c6270;
+  --accent:#6c5ce7;
+  --accent-2:#8b7bf0;
+  --green:#2ecc71;
+  --red:#ff6b6b;
+  --amber:#f5a623;
+  --blue:#4dabf7;
+  --purple:#9775fa;
+  --pink:#f06595;
+  --teal:#20c997;
+  --cyan:#22b8cf;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{
+  margin:0; padding:0; height:100%;
+  background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  overscroll-behavior-y:none;
+}
+body{
+  position:fixed; inset:0; overflow:hidden;
+  display:flex; flex-direction:column;
+}
+button{font-family:inherit;}
+::-webkit-scrollbar{width:0; height:0;}
+
+.app{
+  display:flex; flex-direction:column;
+  height:100%; width:100%; max-width:560px; margin:0 auto;
+  position:relative;
+}
+
+/* HEADER */
+.topbar{
+  padding:calc(14px + var(--safe-top)) 18px 12px;
+  background:linear-gradient(180deg, var(--bg-elev) 0%, var(--bg) 100%);
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.topbar-row{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+.brand{display:flex; align-items:center; gap:10px;}
+.brand-mark{
+  width:34px; height:34px; border-radius:10px;
+  background:linear-gradient(135deg, var(--accent), #a78bfa);
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:16px; color:white;
+  box-shadow:0 4px 14px rgba(108,92,231,.45);
+}
+.brand-text{display:flex; flex-direction:column; line-height:1.1;}
+.brand-text .t1{font-size:15px; font-weight:700; letter-spacing:.2px;}
+.brand-text .t2{font-size:11px; color:var(--text-dim);}
+
+.streak-chip{
+  display:flex; align-items:center; gap:5px;
+  background:var(--bg-elev-2); border:1px solid var(--border);
+  padding:6px 10px; border-radius:20px; font-size:13px; font-weight:700;
+}
+.streak-chip .flame{filter:saturate(1.3);}
+.streak-chip.dim{opacity:.5;}
+
+.level-card{
+  margin-top:14px; background:var(--bg-elev-2); border:1px solid var(--border);
+  border-radius:16px; padding:14px 16px;
+}
+.level-card-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;}
+.level-badge{display:flex; align-items:center; gap:8px;}
+.level-num{
+  width:36px; height:36px; border-radius:50%;
+  background:conic-gradient(var(--accent) calc(var(--pct,50)*1%), #2a2e3a 0);
+  display:flex; align-items:center; justify-content:center; position:relative; flex-shrink:0;
+}
+.level-num::after{
+  content:""; position:absolute; inset:3px; border-radius:50%; background:var(--bg-elev-2);
+}
+.level-num span{position:relative; z-index:1; font-size:13px; font-weight:800;}
+.level-label{display:flex; flex-direction:column; line-height:1.15;}
+.level-label b{font-size:14px;}
+.level-label small{color:var(--text-dim); font-size:11px;}
+.xp-text{font-size:12px; color:var(--text-dim); font-weight:600;}
+.bar{height:8px; border-radius:6px; background:#262a35; overflow:hidden;}
+.bar > div{height:100%; border-radius:6px; background:linear-gradient(90deg, var(--accent), var(--accent-2)); transition:width .5s ease;}
+
+/* NAV TABS */
+.tabs{
+  display:flex; gap:6px; padding:10px 14px 0; flex-shrink:0; overflow-x:auto;
+  background:var(--bg);
+}
+.tabs::-webkit-scrollbar{display:none;}
+.tab-btn{
+  flex:1; white-space:nowrap; text-align:center;
+  background:transparent; border:none; color:var(--text-dim);
+  font-size:12.5px; font-weight:700; padding:10px 6px; border-radius:10px 10px 0 0;
+  border-bottom:2px solid transparent; cursor:pointer;
+}
+.tab-btn.active{color:var(--text); border-bottom:2px solid var(--accent);}
+
+/* MAIN SCROLL AREA */
+.main{
+  flex:1; overflow-y:auto; padding:16px 16px calc(90px + var(--safe-bottom));
+  -webkit-overflow-scrolling:touch;
+}
+.view{display:none;}
+.view.active{display:block; animation:fadein .25s ease;}
+@keyframes fadein{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+.section-title{
+  font-size:13px; font-weight:800; text-transform:uppercase; letter-spacing:.6px;
+  color:var(--text-dim); margin:22px 0 10px;
+}
+.section-title:first-child{margin-top:2px;}
+.section-head-row{display:flex; align-items:center; justify-content:space-between; margin:22px 0 10px;}
+.section-head-row .section-title{margin:0;}
+
+.card{
+  background:linear-gradient(145deg, rgba(255,255,255,.06), rgba(255,255,255,.015));
+  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:16px; padding:14px 16px; margin-bottom:12px;
+  box-shadow:0 6px 18px rgba(0,0,0,.2);
+}
+
+/* glassmorphism dashboard cards */
+.glass-card{
+  background:linear-gradient(145deg, rgba(255,255,255,.07), rgba(255,255,255,.02));
+  backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:20px; padding:16px 18px; margin-bottom:12px;
+  box-shadow:0 8px 24px rgba(0,0,0,.25);
+  animation:fadein .35s ease;
+}
+
+.quick-pills{display:flex; gap:8px; margin-bottom:14px;}
+.quick-pill{
+  flex:1; background:var(--bg-elev); border:1px solid var(--border); border-radius:12px;
+  padding:9px 10px; font-size:11.5px; font-weight:700; color:var(--text-dim); text-align:center;
+  display:flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap; overflow:hidden;
+}
+
+.focus-label{font-size:11px; font-weight:800; letter-spacing:.6px; color:var(--accent-2); margin-bottom:10px;}
+
+.lifescore-top{display:flex; align-items:center; gap:14px;}
+.lifescore-ring{
+  width:76px; height:76px; border-radius:50%; flex-shrink:0;
+  background:conic-gradient(var(--accent) calc(var(--pct,0)*1%), #262a35 0);
+  display:flex; align-items:center; justify-content:center; position:relative;
+  transition:background .6s ease;
+}
+.lifescore-ring::after{content:""; position:absolute; inset:7px; border-radius:50%; background:#181a22;}
+.lifescore-ring span{position:relative; z-index:1; font-size:22px; font-weight:800;}
+.lifescore-info{flex:1; min-width:0;}
+.lifescore-title{font-size:15px; font-weight:800;}
+.lifescore-sub{font-size:11.5px; color:var(--text-dim); margin-top:3px;}
+.lifescore-breakdown{margin-top:16px;}
+.mini-stat-row{display:flex; align-items:center; gap:10px; margin-top:10px;}
+.mini-stat-row:first-child{margin-top:0;}
+.mini-stat-row .msr-label{width:58px; font-size:11px; color:var(--text-dim); font-weight:700; flex-shrink:0;}
+.mini-stat-row .bar{flex:1;}
+.mini-stat-row .msr-pct{width:32px; text-align:right; font-size:11px; font-weight:800; color:var(--text-dim); flex-shrink:0;}
+
+.quote-card{font-style:italic;}
+.quote-mark{font-size:34px; color:var(--accent); line-height:.4; margin-bottom:6px; font-style:normal;}
+.quote-text{font-size:14px; line-height:1.55;}
+.quote-author{margin-top:10px; font-size:11.5px; color:var(--text-dim); font-style:normal; font-weight:700;}
+
+.mood-label{font-size:13.5px; font-weight:700;}
+.mood-row{display:flex; justify-content:space-between; gap:8px; margin-top:14px;}
+.mood-emoji{
+  flex:1; background:var(--bg-elev-2); border:1px solid var(--border); border-radius:14px;
+  font-size:21px; padding:10px 0; cursor:pointer; text-align:center; transition:transform .15s ease, border-color .15s ease;
+}
+.mood-emoji.selected{border-color:var(--accent); background:rgba(108,92,231,.16); transform:scale(1.08);}
+.journal-preview{margin-top:12px; font-size:12px; color:var(--text-dim); line-height:1.4;}
+.journal-link{
+  display:block; width:100%; margin-top:12px; background:none; border:none;
+  color:var(--accent-2); font-weight:700; font-size:12.5px; text-align:left; padding:0; cursor:pointer;
+}
+
+.xp-graph-top{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:16px;}
+.xp-graph-stats{font-size:11px; color:var(--text-dim); font-weight:700; text-align:right;}
+.xp-bars{display:flex; align-items:flex-end; gap:8px; height:90px;}
+.xp-bar-col{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%;}
+.xp-bar-val{font-size:9.5px; color:var(--text-dim); margin-bottom:4px; font-weight:700; height:11px;}
+.xp-bar-fill{width:100%; border-radius:6px 6px 3px 3px; background:linear-gradient(180deg, var(--accent-2), var(--accent)); min-height:4px; transition:height .5s ease;}
+.xp-bar-day{margin-top:6px; font-size:10px; color:var(--text-faint); font-weight:700;}
+
+/* stat grid on home */
+.stat-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.stat-box{
+  background:linear-gradient(145deg, rgba(255,255,255,.06), rgba(255,255,255,.015));
+  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.08); border-radius:14px;
+  padding:12px 14px; box-shadow:0 6px 16px rgba(0,0,0,.18);
+}
+.stat-box .v{font-size:20px; font-weight:800;}
+.stat-box .l{font-size:11px; color:var(--text-dim); margin-top:2px;}
+
+/* area cards */
+.area-card{
+  display:flex; align-items:center; gap:12px;
+  background:linear-gradient(145deg, rgba(255,255,255,.06), rgba(255,255,255,.015));
+  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:16px; padding:12px 14px; margin-bottom:10px; cursor:pointer;
+  box-shadow:0 6px 16px rgba(0,0,0,.18); transition:transform .15s ease;
+}
+.area-card:active{transform:scale(.98);}
+.area-icon{
+  width:42px; height:42px; border-radius:12px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; font-size:20px;
+}
+.area-mid{flex:1; min-width:0;}
+.area-mid .name{font-size:14px; font-weight:700; margin-bottom:6px; display:flex; justify-content:space-between; gap:6px;}
+.area-mid .name small{color:var(--text-dim); font-weight:600; font-size:11.5px;}
+.area-chevron{color:var(--text-faint); font-size:18px;}
+
+/* task rows */
+.task-row{
+  display:flex; align-items:center; gap:12px;
+  background:linear-gradient(145deg, var(--bg-elev-2), var(--bg-elev));
+  border:1px solid var(--border);
+  border-radius:14px; padding:12px 12px; margin-bottom:8px;
+  transition:transform .12s ease, opacity .3s ease;
+}
+.task-row:active{transform:scale(.985);}
+.task-row.done{opacity:.55;}
+.checkbox{
+  width:24px; height:24px; border-radius:8px; border:2px solid var(--border);
+  flex-shrink:0; display:flex; align-items:center; justify-content:center;
+  background:var(--bg-elev-2); font-size:14px; font-weight:900; cursor:pointer;
+  transition:background .15s ease, border-color .15s ease;
+}
+@keyframes checkPop{0%{transform:scale(1);} 45%{transform:scale(1.25);} 100%{transform:scale(1);}}
+.checkbox.checked{background:var(--green); border-color:var(--green); color:#04150a; animation:checkPop .35s ease;}
+.task-info{flex:1; min-width:0;}
+.task-info .title{font-size:13.5px; font-weight:600; line-height:1.3;}
+.task-row.done .title{text-decoration:line-through;}
+.task-tags{display:flex; gap:6px; margin-top:4px; align-items:center;}
+.tag-dot{width:7px; height:7px; border-radius:50%; flex-shrink:0;}
+.task-tags .area-name{font-size:10.5px; color:var(--text-dim); font-weight:600;}
+.xp-pill{
+  font-size:10.5px; font-weight:800; color:var(--accent-2);
+  background:rgba(108,92,231,.12); padding:2px 7px; border-radius:8px; flex-shrink:0;
+}
+.task-actions{display:flex; gap:2px;}
+.icon-btn{
+  background:none; border:none; color:var(--text-faint); font-size:15px;
+  padding:6px; cursor:pointer; border-radius:8px;
+}
+.icon-btn:active{background:var(--bg-elev-2);}
+
+.segmented{
+  display:flex; background:var(--bg-elev-2); border:1px solid var(--border);
+  border-radius:12px; padding:3px; margin-bottom:14px;
+}
+.segmented button{
+  flex:1; padding:8px; background:none; border:none; border-radius:9px;
+  color:var(--text-dim); font-size:13px; font-weight:700; cursor:pointer;
+}
+.segmented button.active{background:var(--accent); color:white;}
+
+.empty-hint{
+  text-align:center; color:var(--text-faint); font-size:13px; padding:26px 10px;
+}
+
+/* module accordion */
+.module-card{
+  background:linear-gradient(145deg, rgba(255,255,255,.06), rgba(255,255,255,.015));
+  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.08); border-radius:16px;
+  margin-bottom:12px; overflow:hidden; box-shadow:0 6px 16px rgba(0,0,0,.18);
+}
+.module-head{
+  display:flex; align-items:center; gap:12px; padding:14px 16px; cursor:pointer;
+}
+.module-num{
+  width:36px; height:36px; border-radius:10px; background:var(--bg-elev-2);
+  display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; flex-shrink:0;
+  border:1px solid var(--border);
+}
+.module-num.current{background:var(--accent); color:white; border-color:var(--accent);}
+.module-titles{flex:1; min-width:0;}
+.module-titles .mt1{font-size:14px; font-weight:700;}
+.module-titles .mt2{font-size:11.5px; color:var(--text-dim); margin-top:2px;}
+.module-progress-ring{font-size:11px; font-weight:800; color:var(--accent-2); flex-shrink:0;}
+.module-body{max-height:0; overflow:hidden; transition:max-height .3s ease;}
+.module-card.open .module-body{max-height:2000px;}
+.module-body-inner{padding:0 14px 14px;}
+
+/* FAB */
+.fab{
+  position:fixed; right:20px; bottom:calc(88px + var(--safe-bottom));
+  width:56px; height:56px; border-radius:18px;
+  background:linear-gradient(135deg, var(--accent), #a78bfa);
+  color:white; font-size:26px; border:none; display:flex; align-items:center; justify-content:center;
+  box-shadow:0 8px 20px rgba(108,92,231,.5); cursor:pointer; z-index:30;
+  left:50%; transform:translateX(158px);
+  transition:transform .25s ease, opacity .25s ease;
+}
+.fab.compact{transform:translateX(158px) scale(.7); opacity:.7;}
+
+/* bottom nav */
+.bottomnav{
+  position:fixed; bottom:0; left:0; right:0; z-index:20;
+  display:flex; justify-content:center;
+}
+.bottomnav-inner{
+  width:100%; max-width:560px; display:flex;
+  background:rgba(20,22,29,.92); backdrop-filter:blur(14px);
+  border-top:1px solid var(--border); padding:8px 6px calc(8px + var(--safe-bottom));
+}
+.nav-btn{
+  flex:1; background:none; border:none; color:var(--text-faint);
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  font-size:10px; font-weight:700; padding:6px 2px; cursor:pointer;
+}
+.nav-btn .ic{font-size:20px;}
+.nav-btn.active{color:var(--accent-2);}
+
+/* modal */
+.modal-overlay{
+  position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:100;
+  display:flex; align-items:flex-end; justify-content:center;
+  opacity:0; pointer-events:none; transition:opacity .2s ease;
+}
+.modal-overlay.show{opacity:1; pointer-events:auto;}
+.modal{
+  width:100%; max-width:560px;
+  background:linear-gradient(165deg, rgba(32,34,44,.94), rgba(20,22,29,.97));
+  backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+  border-radius:20px 20px 0 0;
+  padding:18px 18px calc(22px + var(--safe-bottom)); max-height:85vh; overflow-y:auto;
+  transform:translateY(20px); transition:transform .25s ease;
+  border:1px solid rgba(255,255,255,.09); border-bottom:none;
+}
+.modal-overlay.show .modal{transform:translateY(0);}
+.modal-handle{width:40px; height:4px; background:var(--border); border-radius:3px; margin:0 auto 16px;}
+.modal h3{margin:0 0 14px; font-size:16px;}
+.field{margin-bottom:14px;}
+.field label{display:block; font-size:12px; font-weight:700; color:var(--text-dim); margin-bottom:6px;}
+.field input[type=text], .field input[type=number], .field select, .field textarea{
+  width:100%; background:var(--bg-elev-2); border:1px solid var(--border); color:var(--text);
+  padding:11px 12px; border-radius:10px; font-size:14px; font-family:inherit;
+}
+.field textarea{resize:none; min-height:60px;}
+.chip-row{display:flex; flex-wrap:wrap; gap:8px;}
+.chip-choice{
+  padding:8px 12px; border-radius:10px; border:1px solid var(--border); background:var(--bg-elev-2);
+  font-size:12.5px; font-weight:600; color:var(--text-dim); cursor:pointer; display:flex; align-items:center; gap:6px;
+}
+.chip-choice.active{border-color:var(--accent); color:var(--text); background:rgba(108,92,231,.14);}
+.modal-actions{display:flex; gap:10px; margin-top:6px;}
+.btn{
+  flex:1; padding:13px; border-radius:12px; border:none; font-size:14px; font-weight:700; cursor:pointer;
+}
+.btn-primary{background:var(--accent); color:white;}
+.btn-ghost{background:var(--bg-elev-2); color:var(--text); border:1px solid var(--border);}
+.btn-danger{background:rgba(255,107,107,.14); color:var(--red); border:1px solid rgba(255,107,107,.3);}
+
+/* toast */
+.toast{
+  position:fixed; top:calc(14px + var(--safe-top)); left:50%; transform:translateX(-50%) translateY(-20px);
+  background:var(--bg-elev-2); border:1px solid var(--border); color:var(--text);
+  padding:10px 18px; border-radius:30px; font-size:13px; font-weight:700; z-index:200;
+  opacity:0; transition:all .3s ease; box-shadow:0 8px 24px rgba(0,0,0,.4);
+  display:flex; align-items:center; gap:8px; pointer-events:none;
+}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+/* level up overlay */
+.levelup-overlay{
+  position:fixed; inset:0; background:rgba(0,0,0,.75); z-index:300;
+  display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .3s ease;
+}
+.levelup-overlay.show{opacity:1; pointer-events:auto;}
+.levelup-card{
+  background:var(--bg-elev); border:1px solid var(--accent); border-radius:24px; padding:36px 30px;
+  text-align:center; max-width:300px; transform:scale(.85); transition:transform .3s ease;
+}
+.levelup-overlay.show .levelup-card{transform:scale(1);}
+.levelup-card .big{font-size:46px;}
+.levelup-card h2{margin:10px 0 4px; font-size:20px;}
+.levelup-card p{color:var(--text-dim); font-size:13px; margin:0 0 18px;}
+
+.settings-list-item{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:14px 16px;
+  background:linear-gradient(145deg, rgba(255,255,255,.06), rgba(255,255,255,.015));
+  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.08); border-radius:14px; margin-bottom:10px;
+  box-shadow:0 6px 16px rgba(0,0,0,.18); transition:transform .15s ease;
+}
+.settings-list-item:active{transform:scale(.98);}
+.settings-list-item .l1{font-size:13.5px; font-weight:700;}
+.settings-list-item .l2{font-size:11.5px; color:var(--text-dim); margin-top:2px;}
+
+/* header gear */
+.gear-btn{
+  background:var(--bg-elev-2); border:1px solid var(--border); border-radius:50%;
+  width:34px; height:34px; font-size:15px; cursor:pointer; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; padding:0;
+}
+
+/* library (Learn tab) */
+.lib-progress-row{display:flex; align-items:center; gap:10px; margin-top:14px;}
+.lib-progress-text{font-size:11px; font-weight:800; color:var(--text-dim); flex-shrink:0;}
+.lib-card{
+  background:linear-gradient(145deg, rgba(255,255,255,.06), rgba(255,255,255,.015));
+  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.08); border-radius:16px;
+  padding:14px 16px; margin-bottom:10px; box-shadow:0 6px 16px rgba(0,0,0,.18);
+}
+.lib-card.done-item{opacity:.6;}
+.lib-card.locked{opacity:.4; pointer-events:none; filter:grayscale(.5);}
+.lib-top{display:flex; gap:12px; align-items:flex-start;}
+.lib-type{
+  width:40px; height:40px; border-radius:12px; flex-shrink:0; font-size:19px;
+  display:flex; align-items:center; justify-content:center;
+}
+.lib-head{flex:1; min-width:0;}
+.lib-title{font-size:14px; font-weight:800; line-height:1.3;}
+.lib-creator{font-size:11.5px; color:var(--text-dim); margin-top:2px;}
+.lib-fav{
+  background:none; border:none; font-size:17px; cursor:pointer; padding:4px;
+  color:var(--text-faint); flex-shrink:0; transition:transform .15s ease;
+}
+.lib-fav.active{color:#f5c542;}
+.lib-fav:active{transform:scale(1.25);}
+.lib-meta{display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;}
+.lib-chip{
+  font-size:10px; font-weight:700; padding:3px 8px; border-radius:8px;
+  background:var(--bg-elev-2); border:1px solid var(--border); color:var(--text-dim);
+}
+.lib-summary{font-size:12px; color:var(--text-dim); line-height:1.55; margin-top:10px;}
+.lib-action{font-size:11.5px; margin-top:8px; line-height:1.5;}
+.lib-action b{color:var(--accent-2);}
+.lib-buttons{display:flex; gap:8px; margin-top:12px;}
+.lib-open{
+  flex:1; padding:10px; border-radius:11px; border:none; font-size:12px; font-weight:800;
+  cursor:pointer; color:white; text-decoration:none; text-align:center;
+  display:flex; align-items:center; justify-content:center; gap:6px;
+}
+.lib-open.spotify{background:#169c46;}
+.lib-open.audible{background:#c47a1d;}
+.lib-open.youtube{background:#c0392b;}
+.lib-done-btn{
+  padding:10px 14px; border-radius:11px; font-size:12px; font-weight:800; cursor:pointer;
+  background:var(--bg-elev-2); border:1px solid var(--border); color:var(--text);
+}
+.lib-done-btn.completed{background:rgba(46,204,113,.15); border-color:rgba(46,204,113,.4); color:var(--green);}
+.lib-notes-btn{
+  padding:10px 12px; border-radius:11px; font-size:13px; cursor:pointer;
+  background:var(--bg-elev-2); border:1px solid var(--border); color:var(--text-dim);
+}
+.lib-notes-btn.has-notes{color:var(--accent-2); border-color:rgba(108,92,231,.4);}
+.lib-lock-hint{font-size:10.5px; font-weight:700; color:var(--text-faint); margin-top:8px;}
+.lib-note-preview{
+  margin-top:10px; font-size:11.5px; color:var(--text-dim); line-height:1.45;
+  border-left:2px solid var(--accent); padding-left:10px; font-style:italic;
+}
+.lib-area-head{display:flex; align-items:center; gap:10px; margin:18px 0 10px;}
+.lib-area-head .area-icon{width:30px; height:30px; border-radius:9px; font-size:15px;}
+.lib-area-head .t{font-size:13px; font-weight:800;}
+.lib-area-head .c{font-size:10.5px; color:var(--text-dim); font-weight:700; margin-left:auto;}
+
+@media (max-width:380px){
+  .fab{right:16px; transform:translateX(0); position:fixed;}
+  .fab.compact{transform:scale(.7);}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <div class="brand-mark">L</div>
+        <div class="brand-text">
+          <div class="t1" id="greetingText">LifeOS</div>
+          <div class="t2" id="dateText"></div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div class="streak-chip" id="streakChip"><span class="flame">🔥</span><span id="streakVal">0</span></div>
+        <button class="gear-btn" data-view="settings" aria-label="Settings">⚙️</button>
+      </div>
+    </div>
+
+    <div class="level-card">
+      <div class="level-card-top">
+        <div class="level-badge">
+          <div class="level-num" id="levelRing"><span id="levelNumText">1</span></div>
+          <div class="level-label"><b id="levelTitle">Level 1</b><small id="levelSub">Getting started</small></div>
+        </div>
+        <div class="xp-text" id="xpText">0 / 100 XP</div>
+      </div>
+      <div class="bar"><div id="xpBarFill" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabBar">
+    <button class="tab-btn active" data-view="home">Home</button>
+    <button class="tab-btn" data-view="missions">Missions</button>
+    <button class="tab-btn" data-view="areas">Areas</button>
+    <button class="tab-btn" data-view="modules">Modules</button>
+    <button class="tab-btn" data-view="learn">Learn</button>
+  </div>
+
+  <div class="main" id="mainScroll">
+
+    <!-- HOME -->
+    <div class="view active" id="view-home">
+
+      <div class="quick-pills">
+        <div class="quick-pill" id="countdownPill">⏳ <span id="countdownText">--</span></div>
+        <div class="quick-pill" id="weatherPill">⛅ <span>Weather — coming soon</span></div>
+      </div>
+
+      <div class="glass-card focus-card">
+        <div class="focus-label">TODAY'S FOCUS</div>
+        <div id="focusContent"></div>
+      </div>
+
+      <div class="glass-card lifescore-card">
+        <div class="lifescore-top">
+          <div class="lifescore-ring" id="lifeScoreRing"><span id="lifeScoreNum">0</span></div>
+          <div class="lifescore-info">
+            <div class="lifescore-title">Life Score</div>
+            <div class="lifescore-sub" id="lifeScoreSub">Keep building momentum</div>
+          </div>
+        </div>
+        <div class="lifescore-breakdown" id="lifeScoreBreakdown"></div>
+      </div>
+
+      <div class="glass-card quote-card">
+        <div class="quote-mark">"</div>
+        <div class="quote-text" id="quoteText"></div>
+        <div class="quote-author" id="quoteAuthor"></div>
+      </div>
+
+      <div class="glass-card mood-card">
+        <div class="mood-label">How are you feeling today?</div>
+        <div class="mood-row" id="moodRow"></div>
+        <div class="journal-preview" id="journalPreview"></div>
+        <button class="journal-link" id="journalOpenBtn">📓 Open Journal →</button>
+      </div>
+
+      <div class="glass-card xp-graph-card">
+        <div class="xp-graph-top">
+          <div class="section-title" style="margin:0;">Last 7 Days</div>
+          <div class="xp-graph-stats" id="xpGraphStats"></div>
+        </div>
+        <div id="xpGraph"></div>
+      </div>
+
+      <div class="section-title">Today</div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="v" id="statDailyPct">0%</div><div class="l">Daily complete</div></div>
+        <div class="stat-box"><div class="v" id="statWeeklyPct">0%</div><div class="l">Weekly complete</div></div>
+        <div class="stat-box"><div class="v" id="statMonthlyPct">0%</div><div class="l">Monthly journey</div></div>
+        <div class="stat-box"><div class="v" id="statOverallPct">0%</div><div class="l">Overall transformation</div></div>
+      </div>
+
+      <div class="section-head-row">
+        <div class="section-title">Today's Missions</div>
+        <button class="icon-btn" style="color:var(--accent-2); font-weight:700; font-size:12px;" data-goto="missions">View all →</button>
+      </div>
+      <div id="homeDailyPreview"></div>
+
+      <div class="section-title">Life Areas</div>
+      <div id="homeAreas"></div>
+    </div>
+
+    <!-- MISSIONS -->
+    <div class="view" id="view-missions">
+      <div class="segmented" id="missionSeg">
+        <button class="active" data-seg="daily">Daily</button>
+        <button data-seg="weekly">Weekly</button>
+      </div>
+      <div id="missionList"></div>
+    </div>
+
+    <!-- AREAS -->
+    <div class="view" id="view-areas">
+      <div class="section-title">Life Areas</div>
+      <div id="areasList"></div>
+    </div>
+
+    <!-- MODULES -->
+    <div class="view" id="view-modules">
+      <div class="section-title">6-Month Transformation Plan</div>
+      <div id="modulesList"></div>
+    </div>
+
+    <!-- LEARN -->
+    <div class="view" id="view-learn">
+      <div class="glass-card" style="margin-bottom:16px;">
+        <div class="focus-label">LIFE MBA · PODCAST ACADEMY</div>
+        <div style="font-size:13px; color:var(--text-dim); line-height:1.55;">
+          Curated podcasts, audiobooks and videos for each life area. Links open directly in Spotify, Audible or YouTube. Complete items to earn XP and unlock the next pick.
+        </div>
+        <div class="lib-progress-row">
+          <div class="bar" style="flex:1;"><div id="libProgressBar" style="width:0%"></div></div>
+          <span class="lib-progress-text" id="libProgressText">0/0</span>
+        </div>
+      </div>
+      <div class="section-title">This Month's Picks</div>
+      <div id="libMonthPicks"></div>
+      <div class="section-title">All Areas</div>
+      <div id="libAreas"></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="view" id="view-settings">
+      <div class="section-title">Manage Tasks</div>
+      <div class="settings-list-item" style="cursor:pointer;" data-goto="missions">
+        <div><div class="l1">Edit Daily / Weekly tasks</div><div class="l2">Add, edit or delete missions</div></div>
+        <div class="area-chevron">›</div>
+      </div>
+      <div class="settings-list-item" style="cursor:pointer;" data-goto="modules">
+        <div><div class="l1">Edit Monthly Milestones</div><div class="l2">Adjust your 6-month plan</div></div>
+        <div class="area-chevron">›</div>
+      </div>
+
+      <div class="section-title">Data</div>
+      <div class="settings-list-item" id="btnExport" style="cursor:pointer;">
+        <div><div class="l1">Export backup</div><div class="l2">Save your progress as a file</div></div>
+        <div class="area-chevron">⭳</div>
+      </div>
+      <div class="settings-list-item" id="btnImport" style="cursor:pointer;">
+        <div><div class="l1">Import backup</div><div class="l2">Restore progress from a file</div></div>
+        <div class="area-chevron">⭱</div>
+      </div>
+      <input type="file" id="importFile" accept="application/json" style="display:none;">
+
+      <div class="section-title">Danger Zone</div>
+      <div class="settings-list-item" id="btnResetStreak" style="cursor:pointer;">
+        <div><div class="l1">Reset streak</div><div class="l2">Set current streak back to 0</div></div>
+        <div class="area-chevron" style="color:var(--amber);">↺</div>
+      </div>
+      <div class="settings-list-item" id="btnResetAll" style="cursor:pointer;">
+        <div><div class="l1" style="color:var(--red);">Reset all data</div><div class="l2">Wipe everything and start fresh</div></div>
+        <div class="area-chevron" style="color:var(--red);">⚠</div>
+      </div>
+
+      <div class="section-title">About</div>
+      <div class="card" style="font-size:12.5px; color:var(--text-dim); line-height:1.6;">
+        LifeOS runs entirely in your browser. All data is stored locally on this device via localStorage — nothing is uploaded anywhere. Add this page to your home screen for the full app experience.
+      </div>
+    </div>
+
+  </div>
+
+  <button class="fab" id="fabAdd">+</button>
+
+  <div class="bottomnav">
+    <div class="bottomnav-inner" id="bottomNav">
+      <button class="nav-btn active" data-view="home"><span class="ic">🏠</span>Home</button>
+      <button class="nav-btn" data-view="missions"><span class="ic">✅</span>Missions</button>
+      <button class="nav-btn" data-view="areas"><span class="ic">📊</span>Areas</button>
+      <button class="nav-btn" data-view="modules"><span class="ic">🗓️</span>Modules</button>
+      <button class="nav-btn" data-view="learn"><span class="ic">🎧</span>Learn</button>
+    </div>
+  </div>
+</div>
+
+<!-- TASK MODAL -->
+<div class="modal-overlay" id="taskModalOverlay">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3 id="taskModalTitle">Add Task</h3>
+    <div class="field">
+      <label>Title</label>
+      <input type="text" id="taskTitleInput" placeholder="e.g. Read for 20 minutes">
+    </div>
+    <div class="field">
+      <label>Frequency</label>
+      <div class="chip-row" id="taskFreqChoices">
+        <div class="chip-choice" data-freq="daily">Daily</div>
+        <div class="chip-choice" data-freq="weekly">Weekly</div>
+        <div class="chip-choice" data-freq="monthly">Monthly milestone</div>
+      </div>
+    </div>
+    <div class="field" id="monthChoiceField" style="display:none;">
+      <label>Month</label>
+      <div class="chip-row" id="monthChoices"></div>
+    </div>
+    <div class="field">
+      <label>Life Area</label>
+      <div class="chip-row" id="areaChoices"></div>
+    </div>
+    <div class="field">
+      <label>XP Reward</label>
+      <input type="number" id="taskXPInput" value="10" min="1" max="500">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="taskDeleteBtn" style="display:none;">Delete</button>
+      <button class="btn btn-ghost" id="taskCancelBtn">Cancel</button>
+      <button class="btn btn-primary" id="taskSaveBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="journalModalOverlay">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>Journal — <span id="journalModalDate"></span></h3>
+    <div class="field">
+      <label>What's on your mind today?</label>
+      <textarea id="journalNoteInput" rows="5" placeholder="Write a quick reflection..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="journalCancelBtn">Cancel</button>
+      <button class="btn btn-primary" id="journalSaveBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="libNotesModalOverlay">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3 id="libNotesTitle">Notes</h3>
+    <div class="field">
+      <label>Key takeaways, ideas, things to act on</label>
+      <textarea id="libNotesInput" rows="5" placeholder="What did you learn?"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="libNotesCancelBtn">Cancel</button>
+      <button class="btn btn-primary" id="libNotesSaveBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="levelup-overlay" id="levelUpOverlay">
+  <div class="levelup-card">
+    <div class="big">🎉</div>
+    <h2 id="levelUpText">Level 2!</h2>
+    <p>You're building real momentum. Keep going.</p>
+    <button class="btn btn-primary" id="levelUpCloseBtn">Nice</button>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- CONSTANTS ---------- */
+var STORAGE_KEY = "lifeos_state_v1";
+
+var AREAS = [
+  {id:"health",   name:"Health & Gym",              icon:"💪", color:"#ff6b6b"},
+  {id:"housing",  name:"Moving Out / Housing",       icon:"🏠", color:"#f5a623"},
+  {id:"finance",  name:"Finances & Investing",       icon:"💰", color:"#2ecc71"},
+  {id:"ai",       name:"AI & Software Learning",     icon:"💻", color:"#4dabf7"},
+  {id:"career",   name:"Career Growth",              icon:"📈", color:"#9775fa"},
+  {id:"dating",   name:"Confidence & Relationships", icon:"❤️", color:"#f06595"},
+  {id:"creative", name:"Photography & Writing",      icon:"🎨", color:"#20c997"},
+  {id:"lifestyle",name:"UK vs Europe / Remote Life",  icon:"🌍", color:"#22b8cf"}
+];
+
+function areaMap(){ var m={}; AREAS.forEach(function(a){m[a.id]=a;}); return m; }
+var AREA_BY_ID = areaMap();
+
+/* ---------- DEFAULT DATA ---------- */
+function defaultState(){
+  return {
+    version: 1,
+    xp: 0,
+    streak: { current:0, longest:0, streakCountedDate:null },
+    dailyResetDate: null,
+    weeklyResetDate: null,
+    areaXP: {},
+    journal: {},
+    xpHistory: {},
+    library: {},
+    flags: { learnMissions:true },
+    stats: { totalCompleted:0 },
+    startDate: todayStr(),
+    tasks: {
+      daily: [
+        mk("d1","Workout / gym session","health",20),
+        mk("d2","Track meals & water intake","health",10),
+        mk("d3","Save toward moving-out fund","housing",10),
+        mk("d4","Log today's expenses","finance",10),
+        mk("d5","Study / build with AI or code (30-60min)","ai",20),
+        mk("d6","One career action (LinkedIn, outreach, learning)","career",10),
+        mk("d7","One confidence rep (talk to someone new, gym chat, DM)","dating",15),
+        mk("d8","Photography or writing practice","creative",10),
+        mk("d9","10 min reading or personal development","career",5),
+        mk("d-learn","Listen, watch or read — any Learn pick","career",15)
+      ],
+      weekly: [
+        mk("w1","3+ gym sessions this week","health",40),
+        mk("w2","Meal prep / plan for the week","health",15),
+        mk("w3","Review 5 housing listings & update budget","housing",25),
+        mk("w4","Review investments & net worth","finance",30),
+        mk("w5","Finish one AI/coding project milestone","ai",40),
+        mk("w6","Apply to 3 jobs or reach out to 3 contacts","career",30),
+        mk("w7","Go on one date or social event","dating",30),
+        mk("w8","Publish one photo set or piece of writing","creative",25),
+        mk("w9","Research one European city, visa or remote job option","lifestyle",25),
+        mk("w10","No unnecessary spending for 3 days straight","finance",20),
+        mk("w-learn","Complete 2 Learn picks this week","career",30)
+      ]
+    },
+    modules: defaultModules()
+  };
+}
+
+function mk(id,title,area,xp){ return {id:id, title:title, area:area, xp:xp, done:false}; }
+function mkm(id,title,area,xp){ return {id:id, title:title, area:area, xp:xp, done:false}; }
+
+function defaultModules(){
+  return [
+    {
+      id:"m1", title:"Month 1", theme:"Foundations — build the habits", open:true,
+      milestones:[
+        mkm("m1-1","Establish a consistent gym routine (12+ sessions)","health",50),
+        mkm("m1-2","Set a moving-out budget & savings target","housing",40),
+        mkm("m1-3","Set up a budgeting system & emergency fund goal","finance",40),
+        mkm("m1-4","Complete first AI/coding course module","ai",50),
+        mkm("m1-5","Update resume & LinkedIn profile","career",40),
+        mkm("m1-6","Read one confidence/social skills resource","dating",30),
+        mkm("m1-7","Start a photography or writing portfolio","creative",30),
+        mkm("m1-8","Shortlist 3 remote-friendly cities or visa routes","lifestyle",30)
+      ]
+    },
+    {
+      id:"m2", title:"Month 2", theme:"Momentum — consistency over intensity",
+      milestones:[
+        mkm("m2-1","Hit a new gym PR or fitness milestone","health",50),
+        mkm("m2-2","Save first milestone toward deposit/moving fund","housing",50),
+        mkm("m2-3","Open/optimize an investing account","finance",50),
+        mkm("m2-4","Ship a small AI/software side project","ai",60),
+        mkm("m2-5","Have 3 meaningful career conversations","career",40),
+        mkm("m2-6","Go on 2 dates or attend 2 social events","dating",50),
+        mkm("m2-7","Post 5 photos or 2 written pieces publicly","creative",40),
+        mkm("m2-8","Compare cost-of-living across shortlisted cities","lifestyle",30)
+      ]
+    },
+    {
+      id:"m3", title:"Month 3", theme:"Growth — raise the bar",
+      milestones:[
+        mkm("m3-1","Reassess & upgrade fitness program","health",50),
+        mkm("m3-2","Tour or view a potential place / area","housing",50),
+        mkm("m3-3","Increase monthly investment contribution","finance",50),
+        mkm("m3-4","Complete an intermediate AI/coding project","ai",70),
+        mkm("m3-5","Apply to 10+ roles or pitch 3 opportunities","career",60),
+        mkm("m3-6","Deepen one relationship or go on 3 dates","dating",50),
+        mkm("m3-7","Build a mini creative portfolio site or zine","creative",50),
+        mkm("m3-8","Talk to someone living the remote/EU lifestyle","lifestyle",40)
+      ]
+    },
+    {
+      id:"m4", title:"Month 4", theme:"Scaling up",
+      milestones:[
+        mkm("m4-1","Hit a major strength/fitness milestone","health",60),
+        mkm("m4-2","Finalize housing shortlist & moving timeline","housing",60),
+        mkm("m4-3","Review & rebalance investment portfolio","finance",50),
+        mkm("m4-4","Contribute to or launch a real AI/software product","ai",80),
+        mkm("m4-5","Land an interview or major career opportunity","career",70),
+        mkm("m4-6","Confidently navigate a new social circle","dating",50),
+        mkm("m4-7","Get creative work seen by 100+ people","creative",50),
+        mkm("m4-8","Draft a concrete remote-life relocation plan","lifestyle",50)
+      ]
+    },
+    {
+      id:"m5", title:"Month 5", theme:"Integration — make it a lifestyle",
+      milestones:[
+        mkm("m5-1","Maintain routine through a tough week","health",50),
+        mkm("m5-2","Sign lease / lock in moving plan (or next step)","housing",70),
+        mkm("m5-3","Hit a personal net-worth or savings milestone","finance",70),
+        mkm("m5-4","Mentor someone or teach what you've learned","ai",60),
+        mkm("m5-5","Negotiate an offer, raise, or new role","career",80),
+        mkm("m5-6","Be in or actively building a relationship you want","dating",60),
+        mkm("m5-7","Complete a signature creative project","creative",70),
+        mkm("m5-8","Book or plan a trial trip/stay abroad","lifestyle",60)
+      ]
+    },
+    {
+      id:"m6", title:"Month 6", theme:"Transformation & review",
+      milestones:[
+        mkm("m6-1","Compare physique/strength vs month 1","health",70),
+        mkm("m6-2","Complete the move or finalize the housing decision","housing",90),
+        mkm("m6-3","Full financial review vs 6-month goals","finance",80),
+        mkm("m6-4","Ship your biggest AI/software project yet","ai",100),
+        mkm("m6-5","Land the career outcome you targeted","career",100),
+        mkm("m6-6","Reflect on growth in confidence & relationships","dating",70),
+        mkm("m6-7","Publish a final creative showcase/retrospective","creative",80),
+        mkm("m6-8","Make the UK vs Europe/remote decision & commit","lifestyle",80)
+      ]
+    }
+  ];
+}
+
+/* ---------- STATE ---------- */
+var state = load();
+
+function load(){
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return defaultState();
+    var parsed = JSON.parse(raw);
+    if(!parsed || !parsed.tasks || !parsed.modules) return defaultState();
+    if(!parsed.journal) parsed.journal = {};
+    if(!parsed.xpHistory) parsed.xpHistory = {};
+    if(!parsed.library) parsed.library = {};
+    if(!parsed.flags) parsed.flags = {};
+    if(!parsed.flags.learnMissions){
+      if(!parsed.tasks.daily.some(function(t){return t.id==="d-learn";})){
+        parsed.tasks.daily.push(mk("d-learn","Listen, watch or read — any Learn pick","career",15));
+      }
+      if(!parsed.tasks.weekly.some(function(t){return t.id==="w-learn";})){
+        parsed.tasks.weekly.push(mk("w-learn","Complete 2 Learn picks this week","career",30));
+      }
+      parsed.flags.learnMissions = true;
+    }
+    return parsed;
+  }catch(e){ return defaultState(); }
+}
+function save(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+/* ---------- DATE HELPERS ---------- */
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+}
+function pad(n){ return n<10 ? "0"+n : ""+n; }
+function daysBetween(a,b){
+  var d1 = new Date(a+"T00:00:00");
+  var d2 = new Date(b+"T00:00:00");
+  return Math.round((d2-d1)/86400000);
+}
+function mondayOf(dateStr){
+  var d = new Date(dateStr+"T00:00:00");
+  var day = d.getDay();
+  var diff = (day===0? -6 : 1) - day;
+  d.setDate(d.getDate()+diff);
+  return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+}
+
+/* ---------- RESET LOGIC ---------- */
+function runResets(){
+  var today = todayStr();
+  if(state.dailyResetDate !== today){
+    // check streak lapse: if last streak-counted day isn't today or yesterday, streak breaks
+    if(state.streak.streakCountedDate){
+      var gap = daysBetween(state.streak.streakCountedDate, today);
+      if(gap > 1){ state.streak.current = 0; }
+    }
+    state.tasks.daily.forEach(function(t){ t.done=false; });
+    state.dailyResetDate = today;
+  }
+  var thisMonday = mondayOf(today);
+  if(state.weeklyResetDate !== thisMonday){
+    state.tasks.weekly.forEach(function(t){ t.done=false; });
+    state.weeklyResetDate = thisMonday;
+  }
+  save();
+}
+
+/* ---------- LEVEL LOGIC ---------- */
+function xpNeededForLevel(level){ return 100 + (level-1)*40; }
+function levelInfo(totalXp){
+  var level=1, remaining=totalXp, need=xpNeededForLevel(1);
+  while(remaining >= need){
+    remaining -= need;
+    level++;
+    need = xpNeededForLevel(level);
+  }
+  return {level:level, into:remaining, need:need, pct: Math.round((remaining/need)*100)};
+}
+var LEVEL_TITLES = ["Getting started","Building momentum","Finding your rhythm","Locked in","Leveling up fast","On a mission","Unstoppable","Elite mode","Peak performance","Living the transformation"];
+function levelSubtitle(level){
+  return LEVEL_TITLES[Math.min(level-1, LEVEL_TITLES.length-1)];
+}
+
+/* ---------- XP / COMPLETION ---------- */
+function awardXP(amount, areaId){
+  state.xp += amount;
+  if(state.xp < 0) state.xp = 0;
+  if(areaId){
+    state.areaXP[areaId] = (state.areaXP[areaId]||0) + amount;
+    if(state.areaXP[areaId] < 0) state.areaXP[areaId] = 0;
+  }
+  var today = todayStr();
+  state.xpHistory[today] = (state.xpHistory[today]||0) + amount;
+  if(state.xpHistory[today] < 0) state.xpHistory[today] = 0;
+}
+
+function countDailyStreak(){
+  var today = todayStr();
+  if(state.streak.streakCountedDate === today) return;
+  var last = state.streak.streakCountedDate;
+  if(last){
+    var gap = daysBetween(last, today);
+    if(gap===1){ state.streak.current++; }
+    else if(gap>1){ state.streak.current = 1; }
+    // gap 0 handled above; gap<0 ignore
+  } else {
+    state.streak.current = 1;
+  }
+  state.streak.streakCountedDate = today;
+  if(state.streak.current > state.streak.longest) state.streak.longest = state.streak.current;
+}
+
+function toggleTask(list, task){
+  var beforeLevel = levelInfo(state.xp).level;
+  task.done = !task.done;
+  if(task.done){
+    awardXP(task.xp, task.area);
+    state.stats.totalCompleted++;
+    if(list==="daily"){ countDailyStreak(); }
+    haptic(10);
+    showToast("+"+task.xp+" XP  ·  "+AREA_BY_ID[task.area].icon+" "+AREA_BY_ID[task.area].name);
+  } else {
+    awardXP(-task.xp, task.area);
+    state.stats.totalCompleted = Math.max(0, state.stats.totalCompleted-1);
+  }
+  save();
+  var afterLevel = levelInfo(state.xp).level;
+  renderAll();
+  if(afterLevel > beforeLevel){
+    setTimeout(function(){ showLevelUp(afterLevel); }, 250);
+  }
+}
+
+/* ---------- TOAST ---------- */
+var toastTimer=null;
+function showToast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 1800);
+}
+
+/* ---------- HAPTICS (placeholder for native haptics) ---------- */
+function haptic(ms){
+  if(navigator.vibrate){ try{ navigator.vibrate(ms||10); }catch(e){} }
+}
+
+/* ---------- CONFETTI ---------- */
+function burstConfetti(){
+  var colors = ["#6c5ce7","#8b7bf0","#2ecc71","#4dabf7","#f5a623","#f06595","#20c997"];
+  var container = document.createElement("div");
+  container.style.cssText = "position:fixed; inset:0; pointer-events:none; z-index:310; overflow:hidden;";
+  document.body.appendChild(container);
+  for(var i=0;i<28;i++){
+    var angle = Math.random()*Math.PI*2;
+    var dist = 80 + Math.random()*160;
+    var tx = Math.cos(angle)*dist;
+    var ty = Math.sin(angle)*dist - 40;
+    var p = document.createElement("div");
+    p.style.cssText = "position:absolute; left:50%; top:35%; width:8px; height:8px; border-radius:2px;"+
+      "background:"+colors[i % colors.length]+"; opacity:1; transform:translate(0,0) rotate(0deg);"+
+      "transition:transform .9s cubic-bezier(.2,.8,.3,1), opacity .9s ease;";
+    container.appendChild(p);
+    (function(p, tx, ty){
+      requestAnimationFrame(function(){
+        requestAnimationFrame(function(){
+          p.style.transform = "translate("+tx+"px,"+ty+"px) rotate("+(Math.random()*400-200)+"deg)";
+          p.style.opacity = "0";
+        });
+      });
+    })(p, tx, ty);
+  }
+  setTimeout(function(){ container.remove(); }, 1000);
+}
+
+function showLevelUp(level){
+  document.getElementById("levelUpText").textContent = "Level "+level+"!";
+  document.getElementById("levelUpOverlay").classList.add("show");
+  burstConfetti();
+  haptic(25);
+}
+document.getElementById("levelUpCloseBtn").addEventListener("click", function(){
+  document.getElementById("levelUpOverlay").classList.remove("show");
+});
+
+/* ---------- NAVIGATION ---------- */
+var currentView = "home";
+function setView(v){
+  currentView = v;
+  document.querySelectorAll(".view").forEach(function(el){ el.classList.remove("active"); });
+  document.getElementById("view-"+v).classList.add("active");
+  document.querySelectorAll(".tab-btn").forEach(function(el){ el.classList.toggle("active", el.dataset.view===v); });
+  document.querySelectorAll(".nav-btn").forEach(function(el){ el.classList.toggle("active", el.dataset.view===v); });
+  document.getElementById("mainScroll").scrollTop = 0;
+}
+document.querySelectorAll("[data-view]").forEach(function(el){
+  el.addEventListener("click", function(){ setView(el.dataset.view); });
+});
+document.querySelectorAll("[data-goto]").forEach(function(el){
+  el.addEventListener("click", function(){ setView(el.dataset.goto); });
+});
+
+/* ---------- SMART FAB (shrinks while scrolling, restores when idle) ---------- */
+(function setupSmartFab(){
+  var fab = document.getElementById("fabAdd");
+  var mainScroll = document.getElementById("mainScroll");
+  var shrinkTimer = null;
+  mainScroll.addEventListener("scroll", function(){
+    fab.classList.add("compact");
+    clearTimeout(shrinkTimer);
+    shrinkTimer = setTimeout(function(){ fab.classList.remove("compact"); }, 220);
+  }, {passive:true});
+})();
+
+/* ---------- SWIPE BETWEEN TABS ---------- */
+var TAB_ORDER = ["home","missions","areas","modules","learn"];
+(function setupSwipe(){
+  var mainScroll = document.getElementById("mainScroll");
+  var startX=0, startY=0, tracking=false;
+  mainScroll.addEventListener("touchstart", function(e){
+    if(e.touches.length!==1) return;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    tracking = true;
+  }, {passive:true});
+  mainScroll.addEventListener("touchend", function(e){
+    if(!tracking) return;
+    tracking = false;
+    var dx = e.changedTouches[0].clientX - startX;
+    var dy = e.changedTouches[0].clientY - startY;
+    if(Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)*1.5){
+      var idx = TAB_ORDER.indexOf(currentView);
+      if(dx < 0 && idx < TAB_ORDER.length-1){ setView(TAB_ORDER[idx+1]); }
+      else if(dx > 0 && idx > 0){ setView(TAB_ORDER[idx-1]); }
+    }
+  }, {passive:true});
+})();
+
+var missionSeg = "daily";
+document.querySelectorAll("#missionSeg button").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    missionSeg = btn.dataset.seg;
+    document.querySelectorAll("#missionSeg button").forEach(function(b){ b.classList.toggle("active", b===btn); });
+    renderMissions();
+  });
+});
+
+/* ---------- RENDER: HEADER ---------- */
+function renderHeader(){
+  var li = levelInfo(state.xp);
+  document.getElementById("levelNumText").textContent = li.level;
+  document.getElementById("levelRing").style.setProperty("--pct", li.pct);
+  document.getElementById("levelTitle").textContent = "Level "+li.level;
+  document.getElementById("levelSub").textContent = levelSubtitle(li.level);
+  document.getElementById("xpText").textContent = li.into+" / "+li.need+" XP";
+  document.getElementById("xpBarFill").style.width = li.pct+"%";
+
+  var streakChip = document.getElementById("streakChip");
+  document.getElementById("streakVal").textContent = state.streak.current;
+  streakChip.classList.toggle("dim", state.streak.current===0);
+
+  var d = new Date();
+  var opts = {weekday:'long', month:'long', day:'numeric'};
+  document.getElementById("dateText").textContent = d.toLocaleDateString(undefined, opts);
+  var hour = d.getHours();
+  var greet = hour<12 ? "Good morning" : hour<18 ? "Good afternoon" : "Good evening";
+  document.getElementById("greetingText").textContent = greet;
+}
+
+/* ---------- RENDER: TASK ROW ---------- */
+function taskRowHTML(list, t){
+  var area = AREA_BY_ID[t.area];
+  return '<div class="task-row'+(t.done?' done':'')+'" data-list="'+list+'" data-id="'+t.id+'">'+
+    '<div class="checkbox'+(t.done?' checked':'')+'" data-action="toggle">'+(t.done?'✓':'')+'</div>'+
+    '<div class="task-info">'+
+      '<div class="title">'+escapeHTML(t.title)+'</div>'+
+      '<div class="task-tags"><span class="tag-dot" style="background:'+area.color+'"></span><span class="area-name">'+area.icon+' '+area.name+'</span></div>'+
+    '</div>'+
+    '<span class="xp-pill">+'+t.xp+' XP</span>'+
+    '<div class="task-actions"><button class="icon-btn" data-action="edit">✎</button></div>'+
+  '</div>';
+}
+function escapeHTML(s){
+  return s.replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+
+function attachTaskRowEvents(container){
+  container.querySelectorAll(".task-row").forEach(function(row){
+    var list = row.dataset.list;
+    var id = row.dataset.id;
+    var arr = list==="daily" ? state.tasks.daily : list==="weekly" ? state.tasks.weekly : null;
+    var task = arr ? arr.find(function(t){return t.id===id;}) : findMilestone(id).milestone;
+    row.querySelector('[data-action="toggle"]').addEventListener("click", function(e){
+      e.stopPropagation();
+      if(arr){ toggleTask(list, task); }
+      else { toggleMilestone(id); }
+    });
+    var editBtn = row.querySelector('[data-action="edit"]');
+    if(editBtn){
+      editBtn.addEventListener("click", function(e){
+        e.stopPropagation();
+        var moduleId = list && list.indexOf("module:")===0 ? list.split(":")[1] : null;
+        openTaskModal({mode:"edit", list:list, task:task, moduleId: moduleId});
+      });
+    }
+  });
+}
+
+/* ---------- DASHBOARD METRICS ---------- */
+function dailyCompletionPct(){
+  var total = state.tasks.daily.length;
+  if(total===0) return 0;
+  var done = state.tasks.daily.filter(function(t){return t.done;}).length;
+  return Math.round((done/total)*100);
+}
+function weeklyCompletionPct(){
+  var total = state.tasks.weekly.length;
+  if(total===0) return 0;
+  var done = state.tasks.weekly.filter(function(t){return t.done;}).length;
+  return Math.round((done/total)*100);
+}
+function monthlyCompletionPct(){
+  var mod = state.modules[currentModuleIndex()];
+  var total = mod.milestones.length;
+  if(total===0) return 0;
+  var done = mod.milestones.filter(function(m){return m.done;}).length;
+  return Math.round((done/total)*100);
+}
+function overallCompletionPct(){
+  var total=0, done=0;
+  state.modules.forEach(function(mod){
+    mod.milestones.forEach(function(m){ total++; if(m.done) done++; });
+  });
+  return total===0 ? 0 : Math.round((done/total)*100);
+}
+function computeLifeScore(){
+  var d = dailyCompletionPct(), w = weeklyCompletionPct(), o = overallCompletionPct();
+  return Math.round(d*0.25 + w*0.25 + o*0.5);
+}
+function daysUntilYearEnd(){
+  var today = new Date();
+  var dec31 = new Date(today.getFullYear(), 11, 31);
+  return Math.max(Math.ceil((dec31 - today) / 86400000), 0);
+}
+function dayOfYear(){
+  var now = new Date();
+  var start = new Date(now.getFullYear(), 0, 0);
+  return Math.floor((now - start) / 86400000);
+}
+var QUOTES = [
+  {t:"Discipline is choosing between what you want now and what you want most.", a:"Unknown"},
+  {t:"You do not rise to the level of your goals. You fall to the level of your systems.", a:"James Clear"},
+  {t:"Small daily improvements are the key to staggering long-term results.", a:"Unknown"},
+  {t:"The pain of discipline weighs ounces. The pain of regret weighs tons.", a:"Jim Rohn"},
+  {t:"What you do today can improve all your tomorrows.", a:"Ralph Marston"},
+  {t:"Motivation gets you going. Discipline keeps you growing.", a:"John Maxwell"},
+  {t:"Action is the foundational key to all success.", a:"Pablo Picasso"},
+  {t:"Consistency is what transforms average into excellence.", a:"Unknown"},
+  {t:"You don't have to be extreme, just consistent.", a:"Unknown"},
+  {t:"Every action you take is a vote for the type of person you wish to become.", a:"James Clear"},
+  {t:"Progress, not perfection.", a:"Unknown"},
+  {t:"The best time to plant a tree was 20 years ago. The second best time is now.", a:"Proverb"},
+  {t:"Success is the sum of small efforts, repeated day in and day out.", a:"Robert Collier"},
+  {t:"Discomfort now is the price of a better life later.", a:"Unknown"},
+  {t:"You are what you repeatedly do.", a:"Aristotle (paraphrased)"},
+  {t:"A year from now you may wish you had started today.", a:"Karen Lamb"},
+  {t:"Build the life you can't wait to wake up to.", a:"Unknown"},
+  {t:"Momentum is built one rep, one page, one day at a time.", a:"Unknown"},
+  {t:"Comfort is the enemy of growth.", a:"Unknown"},
+  {t:"Show up, even on the days you don't feel like it. Especially then.", a:"Unknown"}
+];
+function getQuoteOfDay(){
+  return QUOTES[dayOfYear() % QUOTES.length];
+}
+var MOODS = ["😞","😕","😐","🙂","😄"];
+function getTodayJournal(){
+  var today = todayStr();
+  if(!state.journal[today]) state.journal[today] = {mood:null, note:""};
+  return state.journal[today];
+}
+function last7DaysXP(){
+  var days = [];
+  var dayLetters = "SMTWTFS";
+  for(var i=6;i>=0;i--){
+    var d = new Date();
+    d.setDate(d.getDate()-i);
+    var key = d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+    days.push({date:key, xp: state.xpHistory[key]||0, label: dayLetters[d.getDay()]});
+  }
+  return days;
+}
+
+/* ---------- RENDER: HOME ---------- */
+function renderHome(){
+  document.getElementById("countdownText").textContent = daysUntilYearEnd()+" days left in "+new Date().getFullYear();
+
+  renderFocusCard();
+  renderLifeScore();
+  renderQuote();
+  renderMoodJournal();
+  renderXPGraph();
+
+  document.getElementById("statDailyPct").textContent = dailyCompletionPct()+"%";
+  document.getElementById("statWeeklyPct").textContent = weeklyCompletionPct()+"%";
+  document.getElementById("statMonthlyPct").textContent = monthlyCompletionPct()+"%";
+  document.getElementById("statOverallPct").textContent = overallCompletionPct()+"%";
+
+  var preview = state.tasks.daily.slice(0,4);
+  var html = preview.map(function(t){ return taskRowHTML("daily", t); }).join("");
+  if(state.tasks.daily.length===0) html = '<div class="empty-hint">No daily tasks yet. Tap + to add one.</div>';
+  var el = document.getElementById("homeDailyPreview");
+  el.innerHTML = html;
+  attachTaskRowEvents(el);
+
+  var areasEl = document.getElementById("homeAreas");
+  areasEl.innerHTML = AREAS.map(function(a){ return areaCardHTML(a, true); }).join("");
+  attachAreaCardEvents(areasEl);
+}
+
+function renderFocusCard(){
+  var incomplete = state.tasks.daily.filter(function(t){return !t.done;}).sort(function(a,b){return b.xp-a.xp;});
+  var container = document.getElementById("focusContent");
+  if(incomplete.length===0){
+    container.innerHTML = '<div class="empty-hint" style="padding:4px 0;">All daily missions complete. Nice work today. 🎉</div>';
+    return;
+  }
+  container.innerHTML = taskRowHTML("daily", incomplete[0]);
+  attachTaskRowEvents(container);
+}
+
+function renderLifeScore(){
+  var score = computeLifeScore();
+  document.getElementById("lifeScoreRing").style.setProperty("--pct", score);
+  document.getElementById("lifeScoreNum").textContent = score;
+  document.getElementById("lifeScoreSub").textContent = state.xp+" XP earned overall";
+  var rows = [
+    {label:"Daily", pct: dailyCompletionPct(), color:"var(--accent-2)"},
+    {label:"Weekly", pct: weeklyCompletionPct(), color:"var(--blue)"},
+    {label:"Monthly", pct: monthlyCompletionPct(), color:"var(--teal)"},
+    {label:"Journey", pct: overallCompletionPct(), color:"var(--purple)"}
+  ];
+  document.getElementById("lifeScoreBreakdown").innerHTML = rows.map(function(r){
+    return '<div class="mini-stat-row"><div class="msr-label">'+r.label+'</div><div class="bar"><div style="width:'+r.pct+'%; background:'+r.color+'"></div></div><div class="msr-pct">'+r.pct+'%</div></div>';
+  }).join("");
+}
+
+function renderQuote(){
+  var q = getQuoteOfDay();
+  document.getElementById("quoteText").textContent = q.t;
+  document.getElementById("quoteAuthor").textContent = "— "+q.a;
+}
+
+function renderMoodJournal(){
+  var entry = getTodayJournal();
+  var row = document.getElementById("moodRow");
+  row.innerHTML = MOODS.map(function(m){
+    return '<div class="mood-emoji'+(entry.mood===m?' selected':'')+'" data-mood="'+m+'">'+m+'</div>';
+  }).join("");
+  row.querySelectorAll(".mood-emoji").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      entry.mood = btn.dataset.mood;
+      save();
+      renderMoodJournal();
+    });
+  });
+  var preview = document.getElementById("journalPreview");
+  preview.textContent = entry.note ? '"'+entry.note+'"' : "No journal entry yet today — tap Journal to add one.";
+}
+
+function renderXPGraph(){
+  var days = last7DaysXP();
+  var max = Math.max.apply(null, days.map(function(d){return d.xp;}).concat([1]));
+  var weekTotal = days.reduce(function(sum,d){return sum+d.xp;}, 0);
+  document.getElementById("xpGraphStats").innerHTML = weekTotal+" XP this week<br>"+state.streak.longest+"🔥 best streak";
+  document.getElementById("xpGraph").innerHTML = '<div class="xp-bars">'+days.map(function(d){
+    var h = Math.max(Math.round((d.xp/max)*100), d.xp>0?8:2);
+    return '<div class="xp-bar-col"><div class="xp-bar-val">'+(d.xp>0?d.xp:"")+'</div><div class="xp-bar-fill" style="height:'+h+'%"></div><div class="xp-bar-day">'+d.label+'</div></div>';
+  }).join("")+'</div>';
+}
+
+/* ---------- LIBRARY (Learn tab) ---------- */
+/* Links are search deep-links so they open the right app without hardcoding IDs that can break. */
+var LIBRARY = [
+  {id:"lib-h1", area:"health", month:1, type:"podcast", platform:"spotify", q:"Huberman Lab", title:"Huberman Lab", creator:"Andrew Huberman", len:"~2h eps", diff:"Beginner", xp:15,
+    summary:"Science-based protocols for sleep, training, focus and recovery — the foundation layer for your health overhaul.",
+    action:"Pick one protocol (sleep, morning light, training) and run it for a week."},
+  {id:"lib-h2", area:"health", month:2, type:"audiobook", platform:"audible", q:"Atomic Habits James Clear", title:"Atomic Habits", creator:"James Clear", len:"~5.5h", diff:"Beginner", xp:25,
+    summary:"The definitive system for habits that stick — it directly powers every daily mission in this app.",
+    action:"Design one habit stack around your gym sessions."},
+  {id:"lib-h3", area:"health", month:3, type:"video", platform:"youtube", q:"Jeff Nippard science based training", title:"Science-Based Training", creator:"Jeff Nippard", len:"~20min", diff:"Intermediate", xp:10,
+    summary:"Evidence-based lifting technique and programming to push past your first plateaus.",
+    action:"Audit your current split against his hypertrophy guidance."},
+
+  {id:"lib-ho1", area:"housing", month:1, type:"podcast", platform:"spotify", q:"The Property Podcast", title:"The Property Podcast", creator:"Rob Bence & Rob Dix", len:"~30min", diff:"Beginner", xp:15,
+    summary:"UK property fundamentals from two of the most trusted voices in the space.",
+    action:"Note three terms you didn't know and look them up."},
+  {id:"lib-ho2", area:"housing", month:2, type:"audiobook", platform:"audible", q:"The Meaningful Money Handbook Pete Matthew", title:"The Meaningful Money Handbook", creator:"Pete Matthew", len:"~6h", diff:"Beginner", xp:25,
+    summary:"Step-by-step UK personal finance: protect, save, invest — with your deposit fund in mind.",
+    action:"Set your exact deposit target and a monthly auto-transfer."},
+  {id:"lib-ho3", area:"housing", month:4, type:"video", platform:"youtube", q:"first time buyer UK complete guide", title:"First-Time Buyer UK Guide", creator:"YouTube picks", len:"~20min", diff:"Beginner", xp:10,
+    summary:"Mortgages, schemes, conveyancing and hidden costs in plain English.",
+    action:"Write down your realistic rent vs buy timeline."},
+
+  {id:"lib-f1", area:"finance", month:1, type:"podcast", platform:"spotify", q:"Making Money Damien Jordan", title:"Making Money", creator:"Damien Jordan", len:"~45min", diff:"Beginner", xp:15,
+    summary:"Straight-talking UK money show covering ISAs, index funds and growing your income.",
+    action:"Check your ISA allowance usage after one episode."},
+  {id:"lib-f2", area:"finance", month:2, type:"audiobook", platform:"audible", q:"The Psychology of Money Morgan Housel", title:"The Psychology of Money", creator:"Morgan Housel", len:"~5.5h", diff:"Beginner", xp:25,
+    summary:"Why behaviour beats spreadsheets — the mindset layer under your investing plan.",
+    action:"Write one money behaviour you want to change."},
+  {id:"lib-f3", area:"finance", month:4, type:"video", platform:"youtube", q:"PensionCraft index fund investing UK", title:"Index Investing Explained", creator:"PensionCraft", len:"~20min", diff:"Intermediate", xp:10,
+    summary:"Calm, data-driven UK investing: portfolio construction, fees and pensions.",
+    action:"Review the fees on anything you currently hold."},
+
+  {id:"lib-a1", area:"ai", month:1, type:"video", platform:"youtube", q:"freeCodeCamp full course", title:"freeCodeCamp Full Courses", creator:"freeCodeCamp", len:"2–6h", diff:"Beginner", xp:10,
+    summary:"Free, complete programming courses — pick the stack for your first real project.",
+    action:"Choose one course and finish the first hour."},
+  {id:"lib-a2", area:"ai", month:2, type:"audiobook", platform:"audible", q:"Co-Intelligence Ethan Mollick", title:"Co-Intelligence", creator:"Ethan Mollick", len:"~4.5h", diff:"Beginner", xp:25,
+    summary:"The best practical book on working with AI — directly relevant to building with Claude.",
+    action:"Apply one 'centaur' workflow to a real task this week."},
+  {id:"lib-a3", area:"ai", month:3, type:"podcast", platform:"spotify", q:"Lex Fridman Podcast", title:"Lex Fridman Podcast", creator:"Lex Fridman", len:"2–3h", diff:"Intermediate", xp:15,
+    summary:"Long-form conversations with the people actually building AI.",
+    action:"Pick one episode with a builder and note one project idea."},
+
+  {id:"lib-c1", area:"career", month:1, type:"podcast", platform:"spotify", q:"The Diary of a CEO", title:"The Diary of a CEO", creator:"Steven Bartlett", len:"~1.5h", diff:"Beginner", xp:15,
+    summary:"Career and business lessons from operators — one actionable idea per episode.",
+    action:"Steal one idea and apply it to your career this week."},
+  {id:"lib-c2", area:"career", month:2, type:"audiobook", platform:"audible", q:"Deep Work Cal Newport", title:"Deep Work", creator:"Cal Newport", len:"~7.5h", diff:"Intermediate", xp:25,
+    summary:"The skill that compounds every other goal in this app: focused, high-value work.",
+    action:"Block one 90-minute deep work session into your calendar."},
+  {id:"lib-c3", area:"career", month:4, type:"video", platform:"youtube", q:"Ali Abdaal productivity system", title:"Productivity Systems", creator:"Ali Abdaal", len:"~15min", diff:"Beginner", xp:10,
+    summary:"Systems for study, side projects and career leverage.",
+    action:"Adopt one system for tracking your job applications."},
+
+  {id:"lib-d1", area:"dating", month:1, type:"audiobook", platform:"audible", q:"How to Win Friends and Influence People", title:"How to Win Friends & Influence People", creator:"Dale Carnegie", len:"~7h", diff:"Beginner", xp:25,
+    summary:"Still the best foundation for effortless conversation and genuine warmth.",
+    action:"Use one principle in a real conversation today."},
+  {id:"lib-d2", area:"dating", month:2, type:"video", platform:"youtube", q:"Charisma on Command first impressions", title:"Charisma Breakdowns", creator:"Charisma on Command", len:"~12min", diff:"Beginner", xp:10,
+    summary:"Concrete, watchable breakdowns of confidence and first impressions.",
+    action:"Practice one technique on your next new interaction."},
+  {id:"lib-d3", area:"dating", month:3, type:"podcast", platform:"spotify", q:"Modern Wisdom Chris Williamson", title:"Modern Wisdom", creator:"Chris Williamson", len:"~1.5h", diff:"Intermediate", xp:15,
+    summary:"Psychology, dating and self-development without the cringe.",
+    action:"Note one insight about what you actually want."},
+
+  {id:"lib-cr1", area:"creative", month:1, type:"video", platform:"youtube", q:"Sean Tucker photography philosophy", title:"The Meaning in Making", creator:"Sean Tucker", len:"~15min", diff:"Beginner", xp:10,
+    summary:"Photography as a practice of seeing — the why before the how.",
+    action:"Shoot 10 frames this week with one idea in mind."},
+  {id:"lib-cr2", area:"creative", month:2, type:"audiobook", platform:"audible", q:"The Creative Act Rick Rubin", title:"The Creative Act", creator:"Rick Rubin", len:"~5.5h", diff:"Beginner", xp:25,
+    summary:"A way of being creative every day — feeds both your photography and your writing.",
+    action:"Start a daily 5-minute capture habit (photo or sentence)."},
+  {id:"lib-cr3", area:"creative", month:4, type:"podcast", platform:"spotify", q:"Creative Pep Talk", title:"Creative Pep Talk", creator:"Andy J. Pizza", len:"~45min", diff:"Beginner", xp:15,
+    summary:"Practical encouragement for actually shipping creative work publicly.",
+    action:"Publish one piece — imperfect is fine."},
+
+  {id:"lib-l1", area:"lifestyle", month:3, type:"podcast", platform:"spotify", q:"Deviate Rolf Potts", title:"Deviate", creator:"Rolf Potts", len:"~1h", diff:"Beginner", xp:15,
+    summary:"Thoughtful travel and long-term living abroad, beyond the tourist clichés.",
+    action:"Note what 'living well abroad' means to you specifically."},
+  {id:"lib-l2", area:"lifestyle", month:4, type:"audiobook", platform:"audible", q:"Vagabonding Rolf Potts", title:"Vagabonding", creator:"Rolf Potts", len:"~4.5h", diff:"Beginner", xp:25,
+    summary:"The classic on designing a life of long-term travel — core to your UK vs Europe decision.",
+    action:"Draft your first-month budget for one shortlisted city."},
+  {id:"lib-l3", area:"lifestyle", month:5, type:"video", platform:"youtube", q:"cost of living Spain Portugal Cyprus vs UK expat", title:"Cost of Living Comparisons", creator:"YouTube picks", len:"~15min", diff:"Beginner", xp:10,
+    summary:"Real numbers from people who already made the move you're considering.",
+    action:"Fill in your decision matrix with real figures."}
+];
+
+var LIB_TYPE_META = {podcast:{icon:"🎧", label:"Podcast"}, audiobook:{icon:"📚", label:"Audiobook"}, video:{icon:"▶️", label:"Video"}};
+var LIB_OPEN_LABEL = {spotify:"Open in Spotify", audible:"Open in Audible", youtube:"Watch on YouTube"};
+
+function libEntry(id){
+  if(!state.library[id]) state.library[id] = {done:false, fav:false, note:"", completedDate:null};
+  return state.library[id];
+}
+function libUrl(item){
+  var q = encodeURIComponent(item.q);
+  if(item.platform==="spotify") return "https://open.spotify.com/search/"+q;
+  if(item.platform==="audible") return "https://www.audible.co.uk/search?keywords="+q;
+  return "https://www.youtube.com/results?search_query="+q;
+}
+function libItemsForArea(areaId){
+  return LIBRARY.filter(function(it){ return it.area===areaId; });
+}
+function libIsUnlocked(item){
+  var items = libItemsForArea(item.area);
+  var idx = items.indexOf(item);
+  if(idx <= 0) return true;
+  return libEntry(items[idx-1].id).done;
+}
+function libCardHTML(item){
+  var entry = libEntry(item.id);
+  var area = AREA_BY_ID[item.area];
+  var unlocked = libIsUnlocked(item);
+  var tm = LIB_TYPE_META[item.type];
+  var cls = "lib-card" + (entry.done ? " done-item" : "") + (!unlocked ? " locked" : "");
+  var html = '<div class="'+cls+'" data-lib-id="'+item.id+'">'+
+    '<div class="lib-top">'+
+      '<div class="lib-type" style="background:'+area.color+'22;">'+tm.icon+'</div>'+
+      '<div class="lib-head">'+
+        '<div class="lib-title">'+escapeHTML(item.title)+'</div>'+
+        '<div class="lib-creator">'+escapeHTML(item.creator)+'</div>'+
+      '</div>'+
+      '<button class="lib-fav'+(entry.fav?' active':'')+'" data-lib-fav="'+item.id+'">'+(entry.fav?'★':'☆')+'</button>'+
+    '</div>'+
+    '<div class="lib-meta">'+
+      '<span class="lib-chip">'+tm.label+'</span>'+
+      '<span class="lib-chip">'+item.len+'</span>'+
+      '<span class="lib-chip">'+item.diff+'</span>'+
+      '<span class="lib-chip">Month '+item.month+'</span>'+
+      '<span class="lib-chip" style="color:var(--accent-2);">+'+item.xp+' XP</span>'+
+    '</div>'+
+    '<div class="lib-summary">'+escapeHTML(item.summary)+'</div>'+
+    '<div class="lib-action"><b>Do this:</b> '+escapeHTML(item.action)+'</div>';
+  if(entry.note){
+    html += '<div class="lib-note-preview">'+escapeHTML(entry.note)+'</div>';
+  }
+  if(unlocked){
+    html += '<div class="lib-buttons">'+
+      '<a class="lib-open '+item.platform+'" href="'+libUrl(item)+'" target="_blank" rel="noopener">'+LIB_OPEN_LABEL[item.platform]+'</a>'+
+      '<button class="lib-done-btn'+(entry.done?' completed':'')+'" data-lib-done="'+item.id+'">'+(entry.done?'✓ Done':'Mark done')+'</button>'+
+      '<button class="lib-notes-btn'+(entry.note?' has-notes':'')+'" data-lib-notes="'+item.id+'">📝</button>'+
+    '</div>';
+  } else {
+    html += '<div class="lib-lock-hint">🔒 Complete the previous '+area.name+' pick to unlock</div>';
+  }
+  return html + '</div>';
+}
+
+function renderLearn(){
+  var doneCount = LIBRARY.filter(function(it){ return libEntry(it.id).done; }).length;
+  document.getElementById("libProgressBar").style.width = Math.round((doneCount/LIBRARY.length)*100)+"%";
+  document.getElementById("libProgressText").textContent = doneCount+"/"+LIBRARY.length;
+
+  var curMonth = currentModuleIndex()+1;
+  var picks = LIBRARY.filter(function(it){ return it.month===curMonth; });
+  var picksEl = document.getElementById("libMonthPicks");
+  picksEl.innerHTML = picks.length
+    ? picks.map(libCardHTML).join("")
+    : '<div class="empty-hint">No picks tagged for this month — browse all areas below.</div>';
+
+  var areasEl = document.getElementById("libAreas");
+  areasEl.innerHTML = AREAS.map(function(a){
+    var items = libItemsForArea(a.id);
+    if(items.length===0) return "";
+    var done = items.filter(function(it){ return libEntry(it.id).done; }).length;
+    return '<div class="lib-area-head">'+
+        '<div class="area-icon" style="background:'+a.color+'22; color:'+a.color+'">'+a.icon+'</div>'+
+        '<div class="t">'+a.name+'</div><div class="c">'+done+'/'+items.length+'</div>'+
+      '</div>'+
+      items.map(libCardHTML).join("");
+  }).join("");
+
+  attachLibEvents(picksEl);
+  attachLibEvents(areasEl);
+}
+
+function attachLibEvents(container){
+  container.querySelectorAll("[data-lib-done]").forEach(function(btn){
+    btn.addEventListener("click", function(){ toggleLibItem(btn.dataset.libDone); });
+  });
+  container.querySelectorAll("[data-lib-fav]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var entry = libEntry(btn.dataset.libFav);
+      entry.fav = !entry.fav;
+      save();
+      renderLearn();
+    });
+  });
+  container.querySelectorAll("[data-lib-notes]").forEach(function(btn){
+    btn.addEventListener("click", function(){ openLibNotes(btn.dataset.libNotes); });
+  });
+}
+
+function toggleLibItem(id){
+  var item = LIBRARY.find(function(it){ return it.id===id; });
+  if(!item) return;
+  var entry = libEntry(id);
+  var beforeLevel = levelInfo(state.xp).level;
+  entry.done = !entry.done;
+  if(entry.done){
+    entry.completedDate = todayStr();
+    awardXP(item.xp, item.area);
+    state.stats.totalCompleted++;
+    haptic(10);
+    var items = libItemsForArea(item.area);
+    var idx = items.indexOf(item);
+    var hasNext = idx < items.length-1 && !libEntry(items[idx+1].id).done;
+    var totalXP = item.xp;
+    var extras = hasNext ? ["Next pick unlocked 🔓"] : [];
+
+    /* auto-complete the daily learning mission */
+    var dTask = state.tasks.daily.find(function(t){ return t.id==="d-learn"; });
+    if(dTask && !dTask.done){
+      dTask.done = true;
+      awardXP(dTask.xp, dTask.area);
+      state.stats.totalCompleted++;
+      countDailyStreak();
+      totalXP += dTask.xp;
+      extras.push("Daily mission ✓");
+    }
+    /* auto-complete the weekly mission at 2 picks this week */
+    var wTask = state.tasks.weekly.find(function(t){ return t.id==="w-learn"; });
+    if(wTask && !wTask.done){
+      var monday = mondayOf(todayStr());
+      var weekCount = LIBRARY.filter(function(it){
+        var e = libEntry(it.id);
+        return e.done && e.completedDate && e.completedDate >= monday;
+      }).length;
+      if(weekCount >= 2){
+        wTask.done = true;
+        awardXP(wTask.xp, wTask.area);
+        state.stats.totalCompleted++;
+        totalXP += wTask.xp;
+        extras.push("Weekly mission ✓");
+      }
+    }
+    showToast("+"+totalXP+" XP"+(extras.length ? "  ·  "+extras.join("  ·  ") : ""));
+  } else {
+    entry.completedDate = null;
+    awardXP(-item.xp, item.area);
+    state.stats.totalCompleted = Math.max(0, state.stats.totalCompleted-1);
+  }
+  save();
+  var afterLevel = levelInfo(state.xp).level;
+  renderAll();
+  if(afterLevel > beforeLevel){
+    setTimeout(function(){ showLevelUp(afterLevel); }, 250);
+  }
+}
+
+var libNotesTargetId = null;
+function openLibNotes(id){
+  var item = LIBRARY.find(function(it){ return it.id===id; });
+  if(!item) return;
+  libNotesTargetId = id;
+  document.getElementById("libNotesTitle").textContent = "Notes — "+item.title;
+  document.getElementById("libNotesInput").value = libEntry(id).note || "";
+  document.getElementById("libNotesModalOverlay").classList.add("show");
+  setTimeout(function(){ document.getElementById("libNotesInput").focus(); }, 200);
+}
+document.getElementById("libNotesCancelBtn").addEventListener("click", function(){
+  document.getElementById("libNotesModalOverlay").classList.remove("show");
+});
+document.getElementById("libNotesModalOverlay").addEventListener("click", function(e){
+  if(e.target===this) this.classList.remove("show");
+});
+document.getElementById("libNotesSaveBtn").addEventListener("click", function(){
+  if(libNotesTargetId){
+    libEntry(libNotesTargetId).note = document.getElementById("libNotesInput").value.trim();
+    save();
+  }
+  document.getElementById("libNotesModalOverlay").classList.remove("show");
+  renderLearn();
+  showToast("Notes saved");
+});
+
+/* ---------- RENDER: MISSIONS ---------- */
+function renderMissions(){
+  var list = missionSeg;
+  var arr = list==="daily" ? state.tasks.daily : state.tasks.weekly;
+  var container = document.getElementById("missionList");
+  if(arr.length===0){
+    container.innerHTML = '<div class="empty-hint">No '+list+' missions yet. Tap + to add one.</div>';
+    return;
+  }
+  container.innerHTML = arr.map(function(t){ return taskRowHTML(list, t); }).join("");
+  attachTaskRowEvents(container);
+}
+
+/* ---------- AREA PROGRESS ---------- */
+function areaJourneyProgress(areaId){
+  var total=0, done=0;
+  state.modules.forEach(function(mod){
+    mod.milestones.forEach(function(m){
+      if(m.area===areaId){ total++; if(m.done) done++; }
+    });
+  });
+  return total===0 ? 0 : Math.round((done/total)*100);
+}
+
+function areaCardHTML(a, compact){
+  var pct = areaJourneyProgress(a.id);
+  var xp = state.areaXP[a.id]||0;
+  return '<div class="area-card" data-area="'+a.id+'">'+
+    '<div class="area-icon" style="background:'+a.color+'22; color:'+a.color+'">'+a.icon+'</div>'+
+    '<div class="area-mid">'+
+      '<div class="name">'+a.name+'<small>'+xp+' XP</small></div>'+
+      '<div class="bar"><div style="width:'+pct+'%; background:'+a.color+'"></div></div>'+
+    '</div>'+
+    '<div class="area-chevron">›</div>'+
+  '</div>';
+}
+function attachAreaCardEvents(container){
+  container.querySelectorAll(".area-card").forEach(function(card){
+    card.addEventListener("click", function(){
+      setView("areas");
+      setTimeout(function(){
+        var target = document.querySelector('#areasList [data-area-detail="'+card.dataset.area+'"]');
+        if(target) target.scrollIntoView({behavior:"smooth", block:"start"});
+      }, 60);
+    });
+  });
+}
+
+/* ---------- RENDER: AREAS (detail) ---------- */
+function renderAreas(){
+  var container = document.getElementById("areasList");
+  container.innerHTML = AREAS.map(function(a){
+    var pct = areaJourneyProgress(a.id);
+    var xp = state.areaXP[a.id]||0;
+    var dailyItems = state.tasks.daily.filter(function(t){return t.area===a.id;});
+    var weeklyItems = state.tasks.weekly.filter(function(t){return t.area===a.id;});
+    var milestoneRows = [];
+    state.modules.forEach(function(mod){
+      mod.milestones.filter(function(m){return m.area===a.id;}).forEach(function(m){
+        milestoneRows.push(taskRowHTML("module:"+mod.id, m));
+      });
+    });
+    return '<div class="card" data-area-detail="'+a.id+'">'+
+      '<div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">'+
+        '<div class="area-icon" style="background:'+a.color+'22; color:'+a.color+'">'+a.icon+'</div>'+
+        '<div style="flex:1;"><div style="font-weight:800; font-size:15px;">'+a.name+'</div><div style="font-size:11.5px; color:var(--text-dim);">'+xp+' XP earned · '+pct+'% of 6-month journey</div></div>'+
+      '</div>'+
+      '<div class="bar" style="margin-bottom:14px;"><div style="width:'+pct+'%; background:'+a.color+'"></div></div>'+
+      (dailyItems.length ? '<div style="font-size:11px; font-weight:800; color:var(--text-dim); margin-bottom:6px;">DAILY</div>'+dailyItems.map(function(t){return taskRowHTML("daily",t);}).join("") : '')+
+      (weeklyItems.length ? '<div style="font-size:11px; font-weight:800; color:var(--text-dim); margin:10px 0 6px;">WEEKLY</div>'+weeklyItems.map(function(t){return taskRowHTML("weekly",t);}).join("") : '')+
+      (milestoneRows.length ? '<div style="font-size:11px; font-weight:800; color:var(--text-dim); margin:10px 0 6px;">MILESTONES</div>'+milestoneRows.join("") : '')+
+    '</div>';
+  }).join("");
+  attachTaskRowEvents(container);
+}
+
+/* ---------- MILESTONES ---------- */
+function findMilestone(id){
+  for(var i=0;i<state.modules.length;i++){
+    var mod = state.modules[i];
+    for(var j=0;j<mod.milestones.length;j++){
+      if(mod.milestones[j].id===id) return {module:mod, milestone:mod.milestones[j]};
+    }
+  }
+  return null;
+}
+function toggleMilestone(id){
+  var found = findMilestone(id);
+  if(!found) return;
+  var m = found.milestone;
+  var beforeLevel = levelInfo(state.xp).level;
+  m.done = !m.done;
+  if(m.done){
+    awardXP(m.xp, m.area);
+    state.stats.totalCompleted++;
+    haptic(10);
+    showToast("+"+m.xp+" XP  ·  Milestone complete!");
+  } else {
+    awardXP(-m.xp, m.area);
+    state.stats.totalCompleted = Math.max(0, state.stats.totalCompleted-1);
+  }
+  save();
+  var afterLevel = levelInfo(state.xp).level;
+  renderAll();
+  if(afterLevel > beforeLevel){
+    setTimeout(function(){ showLevelUp(afterLevel); }, 250);
+  }
+}
+
+/* current month = based on days since startDate, 30 days per month, clamped 0-5 */
+function currentModuleIndex(){
+  var days = daysBetween(state.startDate, todayStr());
+  var idx = Math.floor(days/30);
+  return Math.max(0, Math.min(state.modules.length-1, idx));
+}
+
+/* ---------- RENDER: MODULES ---------- */
+function renderModules(){
+  var container = document.getElementById("modulesList");
+  var curIdx = currentModuleIndex();
+  container.innerHTML = state.modules.map(function(mod, idx){
+    var total = mod.milestones.length;
+    var done = mod.milestones.filter(function(m){return m.done;}).length;
+    var pct = total===0?0:Math.round((done/total)*100);
+    var isCurrent = idx===curIdx;
+    var rows = mod.milestones.map(function(m){
+      var html = taskRowHTML("module:"+mod.id, m);
+      return html;
+    }).join("");
+    return '<div class="module-card'+(mod.open?' open':'')+'" data-module="'+mod.id+'">'+
+      '<div class="module-head" data-toggle-module="'+mod.id+'">'+
+        '<div class="module-num'+(isCurrent?' current':'')+'">'+(idx+1)+'</div>'+
+        '<div class="module-titles"><div class="mt1">'+mod.title+''+(isCurrent?' · current':'')+'</div><div class="mt2">'+escapeHTML(mod.theme)+'</div></div>'+
+        '<div class="module-progress-ring">'+done+'/'+total+'</div>'+
+      '</div>'+
+      '<div class="module-body"><div class="module-body-inner">'+rows+
+        '<button class="btn btn-ghost" style="width:100%; margin-top:4px;" data-add-milestone="'+mod.id+'">+ Add milestone</button>'+
+      '</div></div>'+
+    '</div>';
+  }).join("");
+
+  container.querySelectorAll("[data-toggle-module]").forEach(function(head){
+    head.addEventListener("click", function(){
+      var id = head.dataset.toggleModule;
+      var mod = state.modules.find(function(m){return m.id===id;});
+      mod.open = !mod.open;
+      save();
+      renderModules();
+    });
+  });
+  container.querySelectorAll("[data-add-milestone]").forEach(function(btn){
+    btn.addEventListener("click", function(e){
+      e.stopPropagation();
+      openTaskModal({mode:"add", list:"monthly", moduleId: btn.dataset.addMilestone});
+    });
+  });
+  attachTaskRowEvents(container);
+}
+
+/* ---------- ADD / EDIT TASK MODAL ---------- */
+var modalState = {mode:"add", list:"daily", task:null, moduleId:null};
+var selectedFreq = "daily";
+var selectedArea = "health";
+var selectedMonth = null;
+
+function buildAreaChoices(){
+  var el = document.getElementById("areaChoices");
+  el.innerHTML = AREAS.map(function(a){
+    return '<div class="chip-choice" data-area="'+a.id+'"><span>'+a.icon+'</span>'+a.name+'</div>';
+  }).join("");
+  el.querySelectorAll(".chip-choice").forEach(function(c){
+    c.addEventListener("click", function(){
+      selectedArea = c.dataset.area;
+      updateAreaChoiceUI();
+    });
+  });
+}
+function updateAreaChoiceUI(){
+  document.querySelectorAll("#areaChoices .chip-choice").forEach(function(c){
+    c.classList.toggle("active", c.dataset.area===selectedArea);
+  });
+}
+function buildMonthChoices(){
+  var el = document.getElementById("monthChoices");
+  el.innerHTML = state.modules.map(function(m,i){
+    return '<div class="chip-choice" data-month="'+m.id+'">'+m.title+'</div>';
+  }).join("");
+  el.querySelectorAll(".chip-choice").forEach(function(c){
+    c.addEventListener("click", function(){
+      selectedMonth = c.dataset.month;
+      updateMonthChoiceUI();
+    });
+  });
+}
+function updateMonthChoiceUI(){
+  document.querySelectorAll("#monthChoices .chip-choice").forEach(function(c){
+    c.classList.toggle("active", c.dataset.month===selectedMonth);
+  });
+}
+function updateFreqChoiceUI(){
+  document.querySelectorAll("#taskFreqChoices .chip-choice").forEach(function(c){
+    c.classList.toggle("active", c.dataset.freq===selectedFreq);
+  });
+  document.getElementById("monthChoiceField").style.display = selectedFreq==="monthly" ? "block" : "none";
+}
+document.querySelectorAll("#taskFreqChoices .chip-choice").forEach(function(c){
+  c.addEventListener("click", function(){
+    selectedFreq = c.dataset.freq;
+    if(selectedFreq==="monthly" && !selectedMonth){
+      selectedMonth = state.modules[currentModuleIndex()].id;
+      updateMonthChoiceUI();
+    }
+    updateFreqChoiceUI();
+  });
+});
+
+function openTaskModal(opts){
+  modalState = opts;
+  var overlay = document.getElementById("taskModalOverlay");
+  var titleInput = document.getElementById("taskTitleInput");
+  var xpInput = document.getElementById("taskXPInput");
+  buildAreaChoices();
+  buildMonthChoices();
+
+  if(opts.mode==="edit"){
+    document.getElementById("taskModalTitle").textContent = "Edit Task";
+    titleInput.value = opts.task.title;
+    xpInput.value = opts.task.xp;
+    selectedArea = opts.task.area;
+    if(opts.list==="daily"){ selectedFreq="daily"; }
+    else if(opts.list==="weekly"){ selectedFreq="weekly"; }
+    else { selectedFreq="monthly"; selectedMonth = opts.moduleId; }
+    document.getElementById("taskDeleteBtn").style.display = "block";
+  } else {
+    document.getElementById("taskModalTitle").textContent = "Add Task";
+    titleInput.value = "";
+    xpInput.value = 10;
+    selectedArea = "health";
+    selectedFreq = opts.list==="monthly" ? "monthly" : (opts.list || "daily");
+    if(opts.list==="monthly" && opts.moduleId) selectedMonth = opts.moduleId;
+    else selectedMonth = state.modules[currentModuleIndex()].id;
+    document.getElementById("taskDeleteBtn").style.display = "none";
+  }
+  updateFreqChoiceUI();
+  updateAreaChoiceUI();
+  updateMonthChoiceUI();
+  overlay.classList.add("show");
+  setTimeout(function(){ titleInput.focus(); }, 200);
+}
+function closeTaskModal(){
+  document.getElementById("taskModalOverlay").classList.remove("show");
+}
+document.getElementById("taskCancelBtn").addEventListener("click", closeTaskModal);
+document.getElementById("taskModalOverlay").addEventListener("click", function(e){
+  if(e.target===this) closeTaskModal();
+});
+
+document.getElementById("taskSaveBtn").addEventListener("click", function(){
+  var title = document.getElementById("taskTitleInput").value.trim();
+  var xp = parseInt(document.getElementById("taskXPInput").value, 10) || 10;
+  if(!title){ document.getElementById("taskTitleInput").focus(); return; }
+
+  if(modalState.mode==="edit"){
+    var t = modalState.task;
+    t.title = title; t.xp = xp; t.area = selectedArea;
+    // if frequency changed, move between lists
+    var newFreq = selectedFreq;
+    var oldList = modalState.list;
+    var oldFreqKey = oldList==="daily" ? "daily" : oldList==="weekly" ? "weekly" : "monthly";
+    if(newFreq !== oldFreqKey){
+      removeTaskFromWherever(oldList, t.id, modalState.moduleId);
+      addTaskToTarget(newFreq, t);
+    }
+  } else {
+    var newTask = {id:"t"+Date.now()+Math.floor(Math.random()*1000), title:title, area:selectedArea, xp:xp, done:false};
+    addTaskToTarget(selectedFreq, newTask);
+  }
+  save();
+  closeTaskModal();
+  renderAll();
+});
+
+function addTaskToTarget(freq, task){
+  if(freq==="daily") state.tasks.daily.push(task);
+  else if(freq==="weekly") state.tasks.weekly.push(task);
+  else {
+    var mod = state.modules.find(function(m){return m.id===selectedMonth;}) || state.modules[currentModuleIndex()];
+    mod.milestones.push(task);
+  }
+}
+function removeTaskFromWherever(list, id, moduleId){
+  if(list==="daily"){
+    state.tasks.daily = state.tasks.daily.filter(function(t){return t.id!==id;});
+  } else if(list==="weekly"){
+    state.tasks.weekly = state.tasks.weekly.filter(function(t){return t.id!==id;});
+  } else if(list && list.indexOf("module:")===0){
+    var mid = list.split(":")[1];
+    var mod = state.modules.find(function(m){return m.id===mid;});
+    if(mod) mod.milestones = mod.milestones.filter(function(m){return m.id!==id;});
+  }
+}
+document.getElementById("taskDeleteBtn").addEventListener("click", function(){
+  removeTaskFromWherever(modalState.list, modalState.task.id, modalState.moduleId);
+  save();
+  closeTaskModal();
+  renderAll();
+});
+
+/* FAB always adds to current context */
+document.getElementById("fabAdd").addEventListener("click", function(){
+  var defaultList = "daily";
+  if(currentView==="missions") defaultList = missionSeg;
+  else if(currentView==="modules") defaultList = "monthly";
+  openTaskModal({mode:"add", list:defaultList, moduleId: currentView==="modules" ? state.modules[currentModuleIndex()].id : null});
+});
+
+/* ---------- JOURNAL MODAL ---------- */
+document.getElementById("journalOpenBtn").addEventListener("click", function(){
+  var entry = getTodayJournal();
+  document.getElementById("journalModalDate").textContent = new Date().toLocaleDateString(undefined, {month:"long", day:"numeric"});
+  document.getElementById("journalNoteInput").value = entry.note || "";
+  document.getElementById("journalModalOverlay").classList.add("show");
+  setTimeout(function(){ document.getElementById("journalNoteInput").focus(); }, 200);
+});
+document.getElementById("journalCancelBtn").addEventListener("click", function(){
+  document.getElementById("journalModalOverlay").classList.remove("show");
+});
+document.getElementById("journalModalOverlay").addEventListener("click", function(e){
+  if(e.target===this) this.classList.remove("show");
+});
+document.getElementById("journalSaveBtn").addEventListener("click", function(){
+  var entry = getTodayJournal();
+  entry.note = document.getElementById("journalNoteInput").value.trim();
+  save();
+  document.getElementById("journalModalOverlay").classList.remove("show");
+  renderMoodJournal();
+  showToast("Journal saved");
+});
+
+/* ---------- SETTINGS ACTIONS ---------- */
+document.getElementById("btnExport").addEventListener("click", function(){
+  var blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "lifeos-backup-"+todayStr()+".json";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast("Backup exported");
+});
+document.getElementById("btnImport").addEventListener("click", function(){
+  document.getElementById("importFile").click();
+});
+document.getElementById("importFile").addEventListener("change", function(e){
+  var file = e.target.files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var parsed = JSON.parse(reader.result);
+      if(!parsed.tasks || !parsed.modules) throw new Error("invalid");
+      state = parsed;
+      save();
+      runResets();
+      renderAll();
+      showToast("Backup restored");
+    }catch(err){
+      showToast("Invalid backup file");
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+});
+document.getElementById("btnResetStreak").addEventListener("click", function(){
+  if(confirm("Reset your current streak to 0?")){
+    state.streak.current = 0;
+    state.streak.streakCountedDate = null;
+    save();
+    renderAll();
+  }
+});
+document.getElementById("btnResetAll").addEventListener("click", function(){
+  if(confirm("This will permanently erase ALL LifeOS data on this device. Continue?")){
+    if(confirm("Are you absolutely sure? This cannot be undone.")){
+      localStorage.removeItem(STORAGE_KEY);
+      state = defaultState();
+      runResets();
+      renderAll();
+      showToast("All data reset");
+    }
+  }
+});
+
+/* ---------- RENDER ALL ---------- */
+function renderAll(){
+  renderHeader();
+  renderHome();
+  renderMissions();
+  renderAreas();
+  renderModules();
+  renderLearn();
+}
+
+/* ---------- SERVICE WORKER (offline support; needs HTTPS or localhost) ---------- */
+if("serviceWorker" in navigator){
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){ /* http LAN etc. — fine */ });
+  });
+}
+
+/* ---------- INIT ---------- */
+runResets();
+renderAll();
+
+})();
+</script>
+</body>
+</html>
